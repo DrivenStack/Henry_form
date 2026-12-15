@@ -15,7 +15,6 @@ export const LEGAL = {
     "I authorize My Credit Results LLC, operating YourFinancialFunding.com, to review the information and documents I have provided, including my MyScoreIQ credit report, to evaluate potential funding options. I understand this is not an application to any lender. My information will not be submitted to a lender, and no hard credit inquiry will be made, without my separate authorization.",
   signatureAck:
     "I adopt the signature displayed above as my electronic signature, and I agree it has the same effect as my handwritten signature.",
-  affiliateDisclosure: "YourFinancialFunding.com may receive a referral fee if you enroll through this link.",
 } as const;
 
 export const MYSCOREIQ_URL = "https://member.myscoreiq.com/industry-score-max.aspx?offercode=432141Y9";
