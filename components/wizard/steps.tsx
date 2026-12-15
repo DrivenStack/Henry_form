@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { flags, LEGAL, LINKS } from "@/content/legal";
+import { LEGAL, LINKS } from "@/content/legal";
 import * as O from "@/content/options";
 import { CheckboxField, CheckGroup, MonthField, MultiSelect, NumberField, PhoneField, RadioCards, SelectField, Shell, TextArea, TextField } from "../form/inputs";
 import { FileField } from "../form/FileField";
@@ -16,10 +16,22 @@ const Section = ({ title, children }: { title?: string; children: React.ReactNod
   <section className="space-y-5">{title && <h3 className="text-xl font-bold">{title}</h3>}{children}</section>
 );
 
+/** One checkbox that records both the text and the email consent. */
+function ConsentBox() {
+  const { control, setValue } = useFormContext<AppValues>();
+  const on = useWatch({ control, name: "emailConsent" });
+  return (
+    <label className="flex items-start gap-3 cursor-pointer">
+      <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-blue-700" checked={!!on}
+        onChange={(e) => { setValue("smsConsent", e.target.checked, { shouldDirty: true }); setValue("emailConsent", e.target.checked, { shouldDirty: true, shouldValidate: true }); }} />
+      <span className="text-navy">{LEGAL.combinedConsent}<span className="text-red-600" aria-hidden="true"> *</span><span className="sr-only"> (required)</span></span>
+    </label>
+  );
+}
+
 export function ContactStep() {
   const { control } = useFormContext<AppValues>();
   const v = useWatch({ control }) as AppValues;
-  const smsMissing = flags.requireSms && !v.smsConsent, emailMissing = flags.requireEmail && !v.emailConsent;
   return (
     <Section>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -39,18 +51,15 @@ export function ContactStep() {
         <PhoneField name="phone" label="Mobile Phone Number" required />
         <TextField name="email" label="Email Address" required type="email" autoComplete="email" inputMode="email" />
       </div>
-      <fieldset className="space-y-4 card">
+      <fieldset className="space-y-3 card">
         <legend className="px-1 font-semibold text-navy">Communication preferences</legend>
-        <CheckboxField name="smsConsent" required={flags.requireSms} optionalTag={!flags.requireSms}>{LEGAL.smsConsent}</CheckboxField>
-        <CheckboxField name="emailConsent" required={flags.requireEmail} optionalTag={!flags.requireEmail}>{LEGAL.emailConsent}</CheckboxField>
+        <ConsentBox />
+        <p className="text-sm text-gray-700">{LEGAL.smsDisclosure}</p>
         <p className="text-sm text-gray-700">
           See our <a className="text-blue-700 underline" href={LINKS.privacy} target="_blank" rel="noopener noreferrer">Privacy Policy</a> and{" "}
           <a className="text-blue-700 underline" href={LINKS.terms} target="_blank" rel="noopener noreferrer">Terms of Service</a>.
         </p>
-        <CheckboxField name="marketingConsent" optionalTag>{LEGAL.marketingConsent}</CheckboxField>
-        {(smsMissing || emailMissing) && (
-          <p className="text-sm text-red-700" role="status">Please agree to {smsMissing && emailMissing ? "text messages and emails" : smsMissing ? "text messages" : "emails"} to continue.</p>
-        )}
+        {!v.emailConsent && <p className="text-sm text-red-700" role="status">Please agree to receive text messages and emails to continue.</p>}
       </fieldset>
     </Section>
   );

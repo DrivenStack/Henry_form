@@ -1,6 +1,8 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { AppError } from "./service";
+import { GhlError } from "../ghl/client";
+import { redactToken } from "../ghl/redact";
 import { verifyToken } from "./session";
 import { allow } from "./ratelimit";
 
@@ -9,7 +11,8 @@ export const json = (body: unknown, status = 200) => NextResponse.json(body, { s
 export function fail(e: unknown, appId?: string) {
   if (e instanceof AppError) return json({ error: e.message, ...e.extra }, e.status);
   // Log the failure with the application id only (no personal data, no token).
-  console.error(`[app] request failed${appId ? ` application=${appId}` : ""}: ${e instanceof Error ? e.name : "error"}`);
+  const why = e instanceof GhlError ? `GHL status ${e.status} on ${e.path}` : e instanceof Error ? redactToken(e.message).slice(0, 200) : "error";
+  console.error(`[app] request failed${appId ? ` application=${appId}` : ""}: ${why}`);
   return json({ error: "We couldn't complete that. Your answers are saved. Please try again in a few minutes." }, 500);
 }
 

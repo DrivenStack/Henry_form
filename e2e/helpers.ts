@@ -18,7 +18,7 @@ export async function fillContact(page: Page, email: string) {
   await page.getByLabel("ZIP Code").fill("33101");
   await page.getByLabel("Mobile Phone Number").fill("3055551234");
   await page.getByLabel("Email Address").fill(email);
-  await page.getByLabel(/agreed? to receive emails|I agree to receive emails/).check();
+  await page.getByLabel(/I agree to receive SMS text messages and emails/).check();
 }
 
 export async function mockState(page: Page) {

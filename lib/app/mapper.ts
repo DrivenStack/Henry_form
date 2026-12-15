@@ -22,7 +22,7 @@ export const FILE_FIELD: Record<FileCat, string> = {
 export function consentFields(v: AppValues, now: string) {
   return {
     "YFF SMS Consent": v.smsConsent ? ["I agree"] : [], "YFF Email Consent": v.emailConsent ? ["I agree"] : [],
-    "YFF Marketing Consent": v.marketingConsent ? ["I agree"] : [], "YFF Consent Timestamp": now, "YFF Consent Text Version": LEGAL.version,
+    "YFF Consent Timestamp": now, "YFF Consent Text Version": LEGAL.version,
   };
 }
 

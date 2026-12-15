@@ -18,8 +18,7 @@ export function summaryGroups(v: AppValues): SummaryGroup[] {
   const g: SummaryGroup[] = [];
   g.push({ step: "contact", title: "Your Information", rows: [
     ["Name", `${v.firstName} ${v.lastName}`], ["Address", `${v.address1}, ${v.city}, ${v.state} ${v.zip}, United States`],
-    ["Mobile phone", v.phone], ["Email", v.email], ["Agreed to text messages", yes(v.smsConsent)], ["Agreed to emails", yes(v.emailConsent)],
-    ["News and offers", yes(v.marketingConsent)],
+    ["Mobile phone", v.phone], ["Email", v.email], ["Agreed to text messages and emails", yes(v.smsConsent && v.emailConsent)],
   ] });
   const fr: [string, string][] = [["Funding type", v.fundingType]];
   if (wantsPersonal(v)) {

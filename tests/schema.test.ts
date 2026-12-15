@@ -15,7 +15,7 @@ describe("step schemas", () => {
     expect(ok("contact", { ...good, emailConsent: false })).toBe(false);
     expect(ok("contact", { ...good, zip: "123" })).toBe(false);
     expect(ok("contact", { ...good, phone: "123" })).toBe(false);
-    expect(ok("contact", { ...good, smsConsent: false })).toBe(true); // optional by default
+    expect(ok("contact", { ...good, smsConsent: false })).toBe(true); // one box sets both
   });
   it("funding", () => {
     expect(ok("funding", v())).toBe(false);

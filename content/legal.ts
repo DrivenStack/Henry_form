@@ -10,7 +10,10 @@ export const LEGAL = {
     "I agree to receive text messages from My Credit Results LLC (YourFinancialFunding.com) regarding my funding application. Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.",
   emailConsent:
     "I agree to receive emails from My Credit Results LLC (YourFinancialFunding.com) regarding my funding application.",
-  marketingConsent: "I would also like to receive news and offers.",
+  combinedConsent:
+    "I agree to receive SMS text messages and emails from My Credit Results LLC (YourFinancialFunding.com) regarding my credit repair and/or funding application.",
+  smsDisclosure:
+    "Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.",
   authorization:
     "I authorize My Credit Results LLC, operating YourFinancialFunding.com, to review the information and documents I have provided, including my MyScoreIQ credit report, to evaluate potential funding options. I understand this is not an application to any lender. My information will not be submitted to a lender, and no hard credit inquiry will be made, without my separate authorization.",
   signatureAck:
@@ -18,11 +21,6 @@ export const LEGAL = {
 } as const;
 
 export const MYSCOREIQ_URL = "https://member.myscoreiq.com/industry-score-max.aspx?offercode=432141Y9";
-
-export const flags = {
-  requireSms: (process.env.NEXT_PUBLIC_REQUIRE_SMS_CONSENT ?? "false") === "true",
-  requireEmail: (process.env.NEXT_PUBLIC_REQUIRE_EMAIL_CONSENT ?? "true") === "true",
-};
 
 export const LINKS = {
   privacy: process.env.NEXT_PUBLIC_PRIVACY_POLICY_URL || "https://mycreditresults.com/privacy-policy",

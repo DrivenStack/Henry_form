@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { flags } from "../../content/legal";
 import { US_STATES } from "../../content/options";
 import { isValidUsPhone, monthsCovered } from "./format";
 import { stepsFor, wantsBusiness, wantsPersonal } from "./pathway";
@@ -29,8 +28,8 @@ export function stepSchema(step: StepId, v: AppValues): z.ZodType<unknown> {
         state, zip,
         phone: z.string().refine(isValidUsPhone, "Enter a valid US mobile phone number."),
         email: z.string().trim().email("Enter a valid email address."),
-        smsConsent: flags.requireSms ? z.literal(true, { error: "Please agree to text messages to continue." }) : z.boolean(),
-        emailConsent: flags.requireEmail ? z.literal(true, { error: "Please agree to emails to continue." }) : z.boolean(),
+        smsConsent: z.boolean(),
+        emailConsent: z.literal(true, { error: "Please agree to receive text messages and emails to continue." }),
       });
     case "funding":
       return base.superRefine((raw, ctx) => {
