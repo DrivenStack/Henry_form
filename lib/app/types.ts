@@ -45,4 +45,5 @@ export interface Draft {
   lastStep: StepId;
   values: AppValues;
   status: "Started" | "Submitted";
+  clientId?: string;
 }

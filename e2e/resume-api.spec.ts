@@ -111,3 +111,14 @@ test("invalid and expired resume tokens", async ({ page }) => {
   const r = await page.request.post("/api/resume/load", { data: { token: `${body}.${sig}` } });
   expect(r.status()).toBe(410);
 });
+
+test("own lost save response never causes a false conflict; another device does", async ({ request }) => {
+  const v = values(`cf${Date.now()}@example.com`);
+  const start = await (await request.post("/api/application/start", { data: { values: v } })).json();
+  const save = (revision: number, clientId: string) => request.post("/api/application/save", { data: { session: start.session, values: v, lastStep: "funding", revision, clientId } });
+  expect((await save(start.revision, "dev-A")).status()).toBe(200);
+  expect((await save(start.revision, "dev-A")).status()).toBe(200); // stale revision, same device: accepted
+  const other = await save(start.revision, "dev-B"); // stale revision, different device: real conflict
+  expect(other.status()).toBe(409);
+  expect((await other.json()).conflict).toBe(true);
+});

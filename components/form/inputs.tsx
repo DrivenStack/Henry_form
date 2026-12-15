@@ -95,7 +95,7 @@ export function NumberField(p: P & { currency?: boolean; max?: number; suffix?: 
     <Shell id={id} {...p} error={err}>
       <div className="relative">
         {p.currency && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600" aria-hidden="true">$</span>}
-        <input id={id} className={`input ${p.currency ? "pl-7" : ""}`} inputMode="numeric" placeholder={p.placeholder} aria-invalid={!!err} aria-describedby={`${p.help ? id + "-help " : ""}${id}-err`}
+        <input id={id} className="input" style={{ paddingLeft: p.currency ? "1.9rem" : undefined, paddingRight: p.suffix ? "2.2rem" : undefined }} inputMode="numeric" placeholder={p.placeholder} aria-invalid={!!err} aria-describedby={`${p.help ? id + "-help " : ""}${id}-err`}
           value={shown} ref={field.ref} onBlur={field.onBlur}
           onChange={(e) => { const d = e.target.value.replace(/\D/g, ""); field.onChange(d === "" ? undefined : Number(d)); }} />
         {p.suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600" aria-hidden="true">{p.suffix}</span>}

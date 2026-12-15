@@ -4,7 +4,7 @@ import { LEGAL } from "../../content/legal";
 import { env } from "../env";
 import { getGhl } from "../ghl/api";
 import { STAGES, TAGS } from "../ghl/fields";
-import { moveOpportunity, readFields, setFields } from "../ghl/service";
+import { moveOpportunities, readFields, setFields } from "../ghl/service";
 import { settingsFromCustomValues, screen } from "../screening/engine";
 import { answerFields, consentFields, documentsIndex, noteSummary, standardFields } from "./mapper";
 import { buildApplicationPdf } from "./pdf";
@@ -41,9 +41,7 @@ export async function loadDraft(contactId: string) {
 }
 
 async function opps(contactId: string, v: AppValues, stage: string) {
-  const name = `${v.firstName} ${v.lastName}`;
-  if (wantsPersonal(v)) await moveOpportunity("personal", contactId, `${name} – Personal`, stage, v.personalAmount);
-  if (wantsBusiness(v)) await moveOpportunity("business", contactId, `${name} – Business`, stage, v.businessAmount);
+  await moveOpportunities(contactId, `${v.firstName} ${v.lastName}`, v.fundingType, stage, v.personalAmount, v.businessAmount);
 }
 
 /** Step 1 Continue: create or update the contact and start the draft. */
@@ -76,25 +74,28 @@ export async function startApplication(values: AppValues, existing?: { contactId
 }
 
 /** Autosave. Newer server revision wins. */
-export async function saveDraft(ctx: { contactId: string; applicationId: string }, values: AppValues, lastStep: StepId, baseRevision: number) {
+export async function saveDraft(ctx: { contactId: string; applicationId: string }, values: AppValues, lastStep: StepId, baseRevision: number, clientId = "") {
   return withLock(ctx.applicationId, async () => {
     const st = await loadDraft(ctx.contactId);
     if (st.submitted) throw new AppError(409, "This application has already been submitted.", { submitted: true });
     const cur = st.draft;
     if (cur && cur.applicationId !== ctx.applicationId) throw new AppError(409, "This application was replaced by a newer one.", { superseded: true });
-    if (cur && baseRevision < cur.revision) throw new AppError(409, "This application was updated in another window.", { conflict: true, draft: cur });
+    if (cur && baseRevision < cur.revision && !(clientId && cur.clientId === clientId)) throw new AppError(409, "This application was updated in another window.", { conflict: true, draft: cur });
     const revision = (cur?.revision ?? 0) + 1;
-    const draft: Draft = { applicationId: ctx.applicationId, revision, lastStep, values, status: "Started" };
+    const draft: Draft = { applicationId: ctx.applicationId, revision, lastStep, values, status: "Started", clientId };
     const prevType = cur?.values.fundingType ?? "";
     await setFields(ctx.contactId, {
       "YFF Draft JSON": JSON.stringify(draft), "YFF Last Step": lastStep, "YFF Documents Index": documentsIndex(pruneValues(values)) || undefined,
     });
     if (values.fundingType && values.fundingType !== prevType) {
-      await setFields(ctx.contactId, { "YFF Funding Type": values.fundingType });
-      const g = getGhl();
-      await g.removeTags(ctx.contactId, [TAGS.personal, TAGS.business]);
-      await g.addTags(ctx.contactId, [...(wantsPersonal(values) ? [TAGS.personal] : []), ...(wantsBusiness(values) ? [TAGS.business] : [])]);
-      await opps(ctx.contactId, values, STAGES.started);
+      // Side effects must never fail the autosave (the draft is already stored); submit repeats them and fails loudly.
+      try {
+        await setFields(ctx.contactId, { "YFF Funding Type": values.fundingType });
+        const g = getGhl();
+        await g.removeTags(ctx.contactId, [TAGS.personal, TAGS.business]);
+        await g.addTags(ctx.contactId, [...(wantsPersonal(values) ? [TAGS.personal] : []), ...(wantsBusiness(values) ? [TAGS.business] : [])]);
+        await opps(ctx.contactId, values, STAGES.started);
+      } catch (e) { console.error(`[app] post-save step failed application=${ctx.applicationId}: ${e instanceof Error ? e.message.slice(0, 160) : "error"}`); }
     }
     return { revision };
   });
@@ -131,11 +132,6 @@ export async function submitApplication(ctx: { contactId: string; applicationId:
     const pdfField = ids.get("YFF Application PDF");
     if (pdfField) await ghl.uploadFile(ctx.contactId, pdfField, { name: `application-${ctx.applicationId}.pdf`, type: "application/pdf", bytes: pdf });
 
-    await setFields(ctx.contactId, {
-      "YFF Application Status": "Submitted", "YFF Submitted At": now, "YFF Report Status": "Pending",
-      "YFF Draft JSON": JSON.stringify({ applicationId: ctx.applicationId, revision: (st.draft?.revision ?? 0) + 1, lastStep: "review", values: v, status: "Submitted" } satisfies Draft),
-      "YFF Last Step": "review",
-    });
 
     const complete = docsComplete(v);
     await ghl.removeTags(ctx.contactId, [TAGS.docsComplete, TAGS.docsPending, TAGS.personal, TAGS.business]);
@@ -146,6 +142,12 @@ export async function submitApplication(ctx: { contactId: string; applicationId:
     ]);
     await opps(ctx.contactId, v, STAGES.pendingVerification);
     await ghl.addNote(ctx.contactId, noteSummary(v, ctx.applicationId));
+    // Mark as submitted only after everything else succeeded, so a failed attempt can be retried safely.
+    await setFields(ctx.contactId, {
+      "YFF Application Status": "Submitted", "YFF Submitted At": now, "YFF Report Status": "Pending",
+      "YFF Draft JSON": JSON.stringify({ applicationId: ctx.applicationId, revision: (st.draft?.revision ?? 0) + 1, lastStep: "review", values: v, status: "Submitted" } satisfies Draft),
+      "YFF Last Step": "review",
+    });
     return { alreadySubmitted: false as const };
   });
 }
@@ -209,10 +211,8 @@ export async function runScreening(contactId: string, force: boolean) {
   await ghl.addTags(contactId, add);
 
   const stage = tags.includes(TAGS.docsComplete) ? STAGES.ready : STAGES.waiting;
-  const type = String(f["YFF Funding Type"] ?? "");
   const name = `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
-  if (type === "Personal Funding" || type === "Both") await moveOpportunity("personal", contactId, `${name} – Personal`, stage, num(f["YFF Personal Amount"]));
-  if (type === "Business Funding" || type === "Both") await moveOpportunity("business", contactId, `${name} – Business`, stage, num(f["YFF Business Amount"]));
+  await moveOpportunities(contactId, name, String(f["YFF Funding Type"] ?? ""), stage, num(f["YFF Personal Amount"]), num(f["YFF Business Amount"]));
   return { skipped: false, routes: { personal: r.routePersonal, cdfi: r.routeCdfi, mca: r.routeMca, alt: r.routeAlt } };
 }
 

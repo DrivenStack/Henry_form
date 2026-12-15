@@ -21,6 +21,7 @@ Settings, Business Profile, **Allow Duplicate Contact: OFF** (the upsert follows
 Run `GHL_MODE=dry-run npm run ghl:setup` first, review the table, then `npm run ghl:setup`. It reuses existing fields and only creates missing ones.
 
 ## 4. Pipelines
+(Fallback: if the two dedicated pipelines do not exist, the app uses a single pipeline named "YFF Funding Applications" (override with `GHL_FALLBACK_PIPELINE`). A Both client then gets one combined opportunity instead of two.)
 Create **YFF Personal Funding** and **YFF Business Funding**, each with these stages (exact names):
 Application Started, Pending Report Verification, Report Needs Correction, Waiting on Documents, All Docs Received – Ready for Funding,
 Henry Review, Submitted to Funding Partner, Funded, Closed Not Funded.

@@ -12,6 +12,7 @@ import { emptyValues, type AppValues, type Draft, type StepId } from "@/lib/app/
 
 interface Local { applicationId: string; session: string; revision: number; step: StepId; values: AppValues }
 const KEY = "fa:current";
+function deviceId() { try { let id = localStorage.getItem("fa:cid"); if (!id) { id = crypto.randomUUID(); localStorage.setItem("fa:cid", id); } return id; } catch { return ""; } }
 type Save = "idle" | "saving" | "saved" | "error" | "conflict";
 
 export function loadLocal(): Local | null {
@@ -42,6 +43,7 @@ export default function Wizard() {
   const [returnToReview, setReturnToReview] = useState(false);
   const rev = useRef(0); const appId = useRef(""); const sess = useRef<string | null>(null);
   const stepRef = useRef<StepId>("contact"); const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const conflictDraft = useRef<Draft | null>(null);
   const inflight = useRef(false); const again = useRef(false); const headRef = useRef<HTMLHeadingElement>(null);
 
   const resolver: Resolver<AppValues> = useCallback(async (values) => {
@@ -73,6 +75,12 @@ export default function Wizard() {
     go(l.step, false);
     setPrompt(null);
   }
+  function loadLatest() {
+    const d = conflictDraft.current;
+    if (!d) return location.reload();
+    reset({ ...emptyValues(), ...d.values, files: d.values.files ?? {} });
+    rev.current = d.revision; setSave("saved"); persistLocal(stepRef.current);
+  }
   function startOver() { clearLocal(); reset(emptyValues()); rev.current = 0; appId.current = ""; sess.current = null; setSession(null); go("contact", false); setPrompt(null); setConfirmReset(false); setSave("idle"); }
 
   function go(s: StepId, scroll = true) {
@@ -92,11 +100,11 @@ export default function Wizard() {
     inflight.current = true; setSave("saving");
     try {
       const r = await fetch("/api/application/save", { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ session: sess.current, values: getValues(), lastStep: st ?? stepRef.current, revision: rev.current }) });
+        body: JSON.stringify({ session: sess.current, values: getValues(), lastStep: st ?? stepRef.current, revision: rev.current, clientId: deviceId() }) });
       const b = await r.json().catch(() => ({}));
       if (r.ok) { rev.current = b.revision; setSave("saved"); persistLocal(st ?? stepRef.current); }
       else if (r.status === 409 && b.submitted) router.replace("/apply/submitted");
-      else if (r.status === 409 && b.conflict) setSave("conflict");
+      else if (r.status === 409 && b.conflict) { conflictDraft.current = b.draft ?? null; setSave("conflict"); }
       else setSave("error");
     } catch { setSave("error"); }
     finally {
@@ -181,7 +189,7 @@ export default function Wizard() {
           <span className="text-sm" role="status" aria-live="polite">
             {save === "saving" && "Saving…"}{save === "saved" && "Saved"}
             {save === "error" && <span className="text-red-700">Changes haven&apos;t saved. Stay here and retry. <button type="button" className="underline" onClick={() => void saveNow()}>Retry</button></span>}
-            {save === "conflict" && <span className="text-red-700">This application was updated in another window. <button type="button" className="underline" onClick={() => location.reload()}>Reload to see the latest version.</button></span>}
+            {save === "conflict" && <span className="text-red-700">This application was updated in another window. <button type="button" className="underline" onClick={loadLatest}>Load the latest version.</button></span>}
           </span>
         </div>
         <FormProvider {...form}>
