@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { LEGAL, LINKS } from "@/content/legal";
+import { LEGAL, LINKS, MYSCOREIQ_URL } from "@/content/legal";
 import * as O from "@/content/options";
 import { CheckboxField, CheckGroup, MonthField, MultiSelect, NumberField, PhoneField, RadioCards, SelectField, Shell, TextArea, TextField } from "../form/inputs";
 import { FileField } from "../form/FileField";
@@ -100,6 +100,11 @@ export function CreditStep() {
   return (
     <Section>
       <p>Upload your complete three-bureau MyScoreIQ credit report in PDF format. It must include your credit history and your FICO scores from Experian, TransUnion and Equifax. In MyScoreIQ, download or print the report as a PDF. Never share your username, password, PIN or verification codes.</p>
+      <p className="card bg-blue-50 text-navy">
+        <strong>Don&apos;t have your MyScoreIQ report yet?</strong>{" "}
+        <a className="text-blue-700 underline font-semibold" href={MYSCOREIQ_URL} target="_blank" rel="noopener">Enroll in MyScoreIQ</a> (opens in a new tab).
+        Your answers are saved, so you can come back to this tab and continue.
+      </p>
       <FileField category="report" label="Upload MyScoreIQ Credit Report" required pdfOnly />
       <div className="grid gap-5 sm:grid-cols-3">
         <NumberField name="exScore" label="Experian FICO Score" required={!manual} optionalTag={manual} placeholder="300 to 850" />

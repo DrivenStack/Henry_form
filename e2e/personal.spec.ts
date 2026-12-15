@@ -78,3 +78,19 @@ test("personal pathway end to end, no internal brand text, idempotent data", asy
   expect(c.fields["YFF Signature Name"]).toBe("Test Client");
   expect(s.opps.filter((o: { contactId: string }) => o.contactId === c.id)).toHaveLength(1);
 });
+
+test("credit step offers MyScoreIQ enrollment in a new tab", async ({ page }) => {
+  await page.goto("/apply");
+  await fillContact(page, `m${Date.now()}@example.com`);
+  await page.getByRole("button", { name: "Continue to My Application" }).click();
+  await page.getByText("Personal Funding", { exact: true }).click();
+  await page.getByLabel("How much personal capital are you seeking?").fill("5000");
+  await page.getByRole("combobox", { name: /intended use of the personal capital/ }).fill("Edu");
+  await page.getByRole("option", { name: "Education" }).click();
+  await page.getByLabel("How soon do you need access to capital?").selectOption("Within 30 days");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Credit Report" })).toBeVisible();
+  const link = page.getByRole("link", { name: "Enroll in MyScoreIQ" });
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("href", /offercode=432141Y9/);
+});
