@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { LEGAL, LINKS, MYSCOREIQ_URL } from "@/content/legal";
+import { LEGAL, LINKS } from "@/content/legal";
 import * as O from "@/content/options";
 import { CheckboxField, CheckGroup, MonthField, MultiSelect, NumberField, PhoneField, RadioCards, SelectField, Shell, TextArea, TextField } from "../form/inputs";
 import { FileField } from "../form/FileField";
 import { Dialog } from "../form/Dialog";
+import { CreditGuide } from "./CreditGuide";
 import { debtDiscrepancy, debtSummary, money, monthsCovered } from "@/lib/app/format";
 import { stepSchema } from "@/lib/app/schema";
 import { summaryGroups } from "@/lib/app/summary";
@@ -99,13 +100,16 @@ export function CreditStep() {
   const [open, setOpen] = useState(false); const [reason, setReason] = useState(""); const [e, setE] = useState("");
   return (
     <Section>
-      <p>Upload your complete three-bureau MyScoreIQ credit report in PDF format. It must include your credit history and your FICO scores from Experian, TransUnion and Equifax. In MyScoreIQ, download or print the report as a PDF. Never share your username, password, PIN or verification codes.</p>
-      <p className="card bg-blue-50 text-navy">
-        <strong>Don&apos;t have your MyScoreIQ report yet?</strong>{" "}
-        <a className="text-blue-700 underline font-semibold" href={MYSCOREIQ_URL} target="_blank" rel="noopener">Enroll in MyScoreIQ</a> (opens in a new tab).
-        Your answers are saved, so you can come back to this tab and continue.
-      </p>
-      <FileField category="report" label="Upload MyScoreIQ Credit Report" required pdfOnly />
+      <CreditGuide />
+      <FileField category="report" label="Upload MyScoreIQ Credit Report" required pdfOnly dropzone={
+        <>
+          <p className="text-3xl" aria-hidden="true">☁️</p>
+          <p className="font-semibold text-navy">Drag and drop your credit report here</p>
+          <p className="text-sm text-gray-600">or</p>
+        </>
+      } />
+      <p className="text-sm text-gray-700"><span aria-hidden="true">🔒 </span>Secure &amp; Encrypted Upload</p>
+      <CheckboxField name="creditAuthorization" required>{LEGAL.creditAuthorization}</CheckboxField>
       <div className="grid gap-5 sm:grid-cols-3">
         <NumberField name="exScore" label="Experian FICO Score" required={!manual} optionalTag={manual} placeholder="300 to 850" />
         <NumberField name="tuScore" label="TransUnion FICO Score" required={!manual} optionalTag={manual} placeholder="300 to 850" />
@@ -207,14 +211,19 @@ export function BusinessStep() {
         ) : (
           <>
             <TextField name="bankName" label="Business Bank or Credit Union Name" required />
-            <SelectField name="bankType" label="Bank Type" required options={O.BANK_TYPES}
-              help={<>Major or national bank (Bank of America, Chase, Wells Fargo, Citi, U.S. Bank, Capital One). Regional bank (Regions, Fifth Third, KeyBank, Huntington, M&amp;T, First Horizon, SouthState, Seacoast). Credit union (Navy Federal, PenFed, DCU, Alliant, BECU, Suncoast, VyStar, Space Coast). Online or fintech provider (Bluevine, Chime, Current, Mercury).</>} />
-            <FileField category="bizBankStatements" label="Business Bank Statements" required multiple pdfOnly help="Upload 4 to 12 consecutive months. You can upload 12 separate PDFs or combined PDFs." />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <MonthField name="stmtFirst" label="Statements cover: First month" required yearsBack={3} />
-              <MonthField name="stmtLast" label="Statements cover: Last month" required yearsBack={3} />
+            <SelectField name="bankType" label="Bank Type" required options={O.BANK_TYPES} />
+            <div className="rounded-lg bg-blue-50 p-4 space-y-2 text-sm text-navy">
+              <h4 className="font-bold text-base">Business Bank Statement Requirements</h4>
+              <p>Your business must have been operating for a minimum of four months to meet the eligibility requirements of certain lending partners.</p>
+              <p>Please upload a minimum of four consecutive months of your most recent business bank statements. If available, we recommend providing up to 12 months of statements to help us evaluate additional funding opportunities for your business.</p>
+              <p>You may upload individual PDF files or a combined PDF document.</p>
             </div>
-            {months !== null && <p className="text-sm text-gray-700" role="status">Months covered: {months}</p>}
+            <FileField category="bizBankStatements" label="Business Bank Statements" required multiple pdfOnly />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <MonthField name="stmtFirst" label="Statements cover: First month" required yearsBack={4} />
+              <MonthField name="stmtLast" label="Statements cover: Last month" required yearsBack={4} />
+            </div>
+            {months !== null && months >= 1 && <p className="text-sm text-gray-700" role="status">Months covered: {months}</p>}
             <button type="button" className="text-sm text-blue-700 underline" onClick={() => { setReason(getValues("startupReason") ?? ""); setOpen(true); }}>No business bank account yet, or fewer than 4 months of statements? Request a startup review.</button>
           </>
         )}

@@ -1,6 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { LEGAL } from "../../content/legal";
+import { LEGACY_BANK_TYPES } from "../../content/options";
 import { env } from "../env";
 import { getGhl } from "../ghl/api";
 import { STAGES, TAGS } from "../ghl/fields";
@@ -29,6 +30,7 @@ function parseDraft(raw: unknown): Draft | null {
   try {
     const d = JSON.parse(String(raw)) as Draft;
     d.values = { ...emptyValues(), ...d.values, files: { ...(d.values?.files ?? {}) } };
+    d.values.bankType = LEGACY_BANK_TYPES[d.values.bankType] ?? d.values.bankType;
     return d;
   } catch { return null; }
 }

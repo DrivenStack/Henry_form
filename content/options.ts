@@ -17,7 +17,11 @@ export const INCOME_SOURCES = ["Employment", "Self Employment", "Benefits", "Ret
 export const PERSONAL_PROOF = ["Pay stubs", "Bank statements", "Tax returns", "Other"] as const;
 export const BUSINESS_PROOF = ["Bank statements", "Tax returns", "Profit and loss statement", "Other"] as const;
 export const ENTITY_TYPES = ["LLC", "Corporation", "S Corporation", "Partnership", "Sole Proprietorship", "Nonprofit", "Other"] as const;
-export const BANK_TYPES = ["Major or national bank", "Regional bank", "Credit union", "Online or fintech provider"] as const;
+export const BANK_TYPES = ["Major Bank", "Regional Bank", "Credit Union", "Community Bank", "Fintech Bank"] as const;
+/** Values used before the list was simplified. Old drafts and old GHL records are mapped to the new names. */
+export const LEGACY_BANK_TYPES: Record<string, string> = {
+  "Major or national bank": "Major Bank", "Regional bank": "Regional Bank", "Credit union": "Credit Union", "Online or fintech provider": "Fintech Bank",
+};
 export const FINANCING_TYPES = ["Term loan", "Line of credit", "Merchant cash advance", "Equipment financing", "SBA loan", "Business credit card", "Other"] as const;
 export const PAY_FREQ = ["Daily", "Weekly", "Every 2 weeks", "Monthly"] as const;
 export const INDUSTRIES = [

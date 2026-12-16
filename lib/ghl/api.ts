@@ -31,6 +31,7 @@ export interface GhlApi {
   addNote(id: string, body: string): Promise<void>;
   listCustomFields(): Promise<GhlCustomField[]>;
   createCustomField(def: FieldDef): Promise<GhlCustomField>;
+  updateFieldOptions(id: string, def: FieldDef): Promise<void>;
   listCustomValues(): Promise<{ name: string; value: string }[]>;
   uploadFile(contactId: string, fieldId: string, file: UploadFile): Promise<{ url: string }>;
   listPipelines(): Promise<GhlPipeline[]>;
@@ -74,6 +75,9 @@ class LiveGhl implements GhlApi {
     }
     const r = await ghlFetch<{ customField: GhlCustomField }>({ method: "POST", path: `/locations/${loc()}/customFields`, json: body });
     return r.customField;
+  }
+  async updateFieldOptions(id: string, def: FieldDef) {
+    await ghlFetch({ method: "PUT", path: `/locations/${loc()}/customFields/${id}`, json: { name: def.name, options: [...(def.options ?? [])] } });
   }
   async listCustomValues() {
     const r = await ghlFetch<{ customValues: { name: string; value: string }[] }>({ method: "GET", path: `/locations/${loc()}/customValues` });
@@ -161,6 +165,7 @@ class MockGhl implements GhlApi {
     const f = { id: "f_" + randomUUID().slice(0, 8), name: def.name, fieldKey: keyOf(def.name), dataType: def.dataType };
     this.s.fields.push(f); return f;
   }
+  async updateFieldOptions() { /* mock fields do not store options */ }
   async listCustomValues() { return this.s.values; }
   async uploadFile(_c: string, _f: string, file: UploadFile) { return { url: `https://mock.files.local/${randomUUID()}/${encodeURIComponent(file.name)}` }; }
   async listPipelines() { return this.s.pipelines; }
@@ -187,6 +192,7 @@ class DryRunGhl implements GhlApi {
   async addNote(id: string) { this.log(`add note to ${id}`); }
   listCustomFields() { return this.live.listCustomFields(); }
   async createCustomField(d: FieldDef) { this.log(`create custom field "${d.name}" (${d.dataType})`); return { id: "dry-run", name: d.name, fieldKey: keyOf(d.name), dataType: d.dataType }; }
+  async updateFieldOptions(id: string, d: FieldDef) { this.log(`update options of "${d.name}" (${id})`); }
   listCustomValues() { return this.live.listCustomValues(); }
   async uploadFile(c: string, f: string, file: UploadFile) { this.log(`upload "${file.name}" (${file.bytes.length} bytes) for ${c}`); return { url: "https://dry-run.invalid/" + encodeURIComponent(file.name) }; }
   listPipelines() { return this.live.listPipelines(); }

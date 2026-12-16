@@ -7,11 +7,11 @@ const values = (email: string) => ({
   firstName: "Api", lastName: "Client", address1: "1 Main", city: "Miami", state: "FL", zip: "33101", phone: "(305) 555-1234", email,
   smsConsent: false, emailConsent: true, marketingConsent: false, fundingType: "Business Funding",
   personalPurposes: [], personalPurposeOther: "", personalTimeline: "", businessAmount: 50000, businessPurposes: ["Payroll"], businessPurposeOther: "", businessTimeline: "As soon as possible",
-  exScore: 675, tuScore: 690, eqScore: 705, manualCreditReview: false, manualCreditReason: "",
+  exScore: 675, tuScore: 690, eqScore: 705, manualCreditReview: false, manualCreditReason: "", creditAuthorization: true,
   files: { report: file("r.pdf"), photoId: file("a.png"), ssn: file("b.png"), proofAddress: file("c.pdf"), bizBankStatements: file("s.pdf") },
   incomeSource: "", personalProof: [], personalOtherDesc: "", bizName: "Acme", bizAddress1: "2 Biz", bizCity: "Tampa", bizState: "FL", bizZip: "33602",
   entityType: "LLC", industry: "Retail", industryOther: "", bizStart: "2022-01", ownership: 100, monthlyRevenue: 12000, annualRevenue: 144000,
-  bizProof: ["Bank statements"], bizOtherDesc: "", bankName: "Chase", bankType: "Major or national bank", stmtFirst: "2026-01", stmtLast: "2026-06",
+  bizProof: ["Bank statements"], bizOtherDesc: "", bankName: "Chase", bankType: "Major Bank", stmtFirst: "2026-01", stmtLast: "2026-06",
   startupReview: false, startupReason: "", hasDebt: "No", debts: [], authorizationAccepted: true, signatureName: "Api Client", signatureAdopted: true,
 });
 

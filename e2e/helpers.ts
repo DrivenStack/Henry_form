@@ -41,6 +41,7 @@ export async function pickPurpose(page: Page, nameRe: RegExp, search: string, op
 export async function creditAndIdentity(page: Page) {
   await expect(page.getByRole("heading", { name: "Credit Report" })).toBeVisible();
   await upload(page, "Upload MyScoreIQ Credit Report", pdf("report.pdf"));
+  await page.getByLabel(/I authorize My Credit Results LLC/).check();
   await page.getByLabel("Experian FICO Score").fill("675");
   await page.getByLabel("TransUnion FICO Score").fill("690");
   await page.getByLabel("Equifax FICO Score").fill("705");

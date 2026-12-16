@@ -41,7 +41,7 @@ test("both pathway: two opportunities, business debt, statements months, no leak
   await page.getByLabel("Annual Gross Business Revenue").fill("144000");
   await page.getByLabel("Bank statements", { exact: true }).check();
   await page.getByLabel("Business Bank or Credit Union Name").fill("Chase");
-  await page.getByLabel("Bank Type").selectOption("Major or national bank");
+  await page.getByLabel("Bank Type").selectOption("Major Bank");
 
   // 3 months only: must be rejected, then fixed
   const year = String(new Date().getFullYear());
@@ -50,7 +50,7 @@ test("both pathway: two opportunities, business debt, statements months, no leak
   await first.nth(0).selectOption("01"); await first.nth(1).selectOption(year);
   await last.nth(0).selectOption("03"); await last.nth(1).selectOption(year);
   await cont(page).click();
-  await expect(page.getByText(/cover 3 months\. Please provide 4 to 12/)).toBeVisible();
+  await expect(page.getByText(/cover 3 months\. Please provide at least 4/)).toBeVisible();
   await last.nth(0).selectOption("06");
   await cont(page).click();
 

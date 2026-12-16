@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useWizard } from "../wizard/context";
 import type { AppValues, FileCat, UploadedFile } from "@/lib/app/types";
@@ -7,8 +7,8 @@ import type { AppValues, FileCat, UploadedFile } from "@/lib/app/types";
 const MAX = 50 * 1024 * 1024;
 interface Pending { key: string; name: string; progress: number; error?: string }
 
-export function FileField({ category, label, required, multiple, pdfOnly, help }: {
-  category: FileCat; label: string; required?: boolean; multiple?: boolean; pdfOnly?: boolean; help?: string;
+export function FileField({ category, label, required, multiple, pdfOnly, help, dropzone }: {
+  category: FileCat; label: string; required?: boolean; multiple?: boolean; pdfOnly?: boolean; help?: string; dropzone?: ReactNode;
 }) {
   const { setValue, getValues, formState, control } = useFormContext<AppValues>();
   const { session } = useWizard();
@@ -18,6 +18,7 @@ export function FileField({ category, label, required, multiple, pdfOnly, help }
   const id = `f-file-${category}`;
   const err = (formState.errors.files as Record<string, { message?: string }> | undefined)?.[category]?.message;
   const [replaceId, setReplaceId] = useState<string | null>(null);
+  const [over, setOver] = useState(false);
 
   const setFiles = (next: UploadedFile[]) => setValue(`files.${category}` as const, next, { shouldDirty: true, shouldValidate: !!err });
 
@@ -63,7 +64,7 @@ export function FileField({ category, label, required, multiple, pdfOnly, help }
       <ul className="space-y-2">
         {files.map((f) => (
           <li key={f.id} className="card flex flex-wrap items-center justify-between gap-2 py-2">
-            <span className="truncate text-navy">✓ {f.fileName}</span>
+            <span className="truncate text-navy"><span className="text-green-700 font-bold" aria-label="Uploaded">✓</span> {f.fileName}</span>
             <span className="flex gap-2">
               <button type="button" className="text-blue-700 underline" onClick={() => { setReplaceId(f.id); input.current?.click(); }}>Replace</button>
               <button type="button" className="text-red-700 underline" onClick={() => setFiles(files.filter((x) => x.id !== f.id))}>Remove</button>
@@ -79,10 +80,15 @@ export function FileField({ category, label, required, multiple, pdfOnly, help }
         ))}
       </ul>
       {(multiple || files.length === 0) && (
-        <>
+        <div
+          onDragOver={dropzone ? (e) => { e.preventDefault(); setOver(true); } : undefined}
+          onDragLeave={dropzone ? () => setOver(false) : undefined}
+          onDrop={dropzone ? (e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); } : undefined}
+          className={dropzone ? `rounded-xl border-2 border-dashed p-6 text-center space-y-3 ${over ? "border-blue-700 bg-blue-50" : "border-gray-400"}` : ""}>
+          {dropzone}
           <input ref={input} id={id} type="file" className="sr-only" accept={pdfOnly ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png"} multiple={multiple} onChange={(e) => pick(e.target.files)} aria-describedby={`${id}-err`} />
           <button type="button" className="btn btn-blue" onClick={() => { setReplaceId(null); input.current?.click(); }}>{multiple && files.length ? "Add More Files" : "Choose File"}</button>
-        </>
+        </div>
       )}
       {!multiple && files.length > 0 && <input ref={input} type="file" className="sr-only" tabIndex={-1} accept={pdfOnly ? ".pdf" : ".pdf,.jpg,.jpeg,.png"} onChange={(e) => pick(e.target.files)} aria-hidden="true" />}
       <p className="text-xs text-gray-600">{pdfOnly ? "PDF only, up to 50 MB." : "PDF, JPG or PNG, up to 50 MB."}</p>

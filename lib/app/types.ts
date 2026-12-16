@@ -16,7 +16,7 @@ export interface AppValues {
   fundingType: "" | FundingType;
   personalAmount?: number; personalPurposes: string[]; personalPurposeOther: string; personalTimeline: string;
   businessAmount?: number; businessPurposes: string[]; businessPurposeOther: string; businessTimeline: string;
-  exScore?: number; tuScore?: number; eqScore?: number; manualCreditReview: boolean; manualCreditReason: string;
+  exScore?: number; tuScore?: number; eqScore?: number; manualCreditReview: boolean; manualCreditReason: string; creditAuthorization: boolean;
   files: Partial<Record<FileCat, UploadedFile[]>>;
   grossMonthlyIncome?: number; incomeSource: string; personalProof: string[]; personalOtherDesc: string;
   bizName: string; bizAddress1: string; bizCity: string; bizState: string; bizZip: string; entityType: string;
@@ -32,7 +32,7 @@ export const emptyValues = (): AppValues => ({
   smsConsent: false, emailConsent: false, marketingConsent: false, fundingType: "",
   personalPurposes: [], personalPurposeOther: "", personalTimeline: "",
   businessPurposes: [], businessPurposeOther: "", businessTimeline: "",
-  manualCreditReview: false, manualCreditReason: "", files: {},
+  manualCreditReview: false, manualCreditReason: "", creditAuthorization: false, files: {},
   incomeSource: "", personalProof: [], personalOtherDesc: "",
   bizName: "", bizAddress1: "", bizCity: "", bizState: "", bizZip: "", entityType: "", industry: "", industryOther: "", bizStart: "",
   bizProof: [], bizOtherDesc: "", bankName: "", bankType: "", stmtFirst: "", stmtLast: "", startupReview: false, startupReason: "",

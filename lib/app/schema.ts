@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { US_STATES } from "../../content/options";
-import { isValidUsPhone, monthsCovered } from "./format";
+import { currentYm, isValidUsPhone, statementRangeError } from "./format";
 import { stepsFor, wantsBusiness, wantsPersonal } from "./pathway";
 import type { AppValues, FileCat, StepId } from "./types";
 
@@ -54,6 +54,7 @@ export function stepSchema(step: StepId, v: AppValues): z.ZodType<unknown> {
       return base.superRefine((raw, ctx) => {
         const x = raw as unknown as AppValues;
         needFile(x, ctx, "report", "Please upload your MyScoreIQ credit report (PDF).");
+        if (!x.creditAuthorization) add(ctx, ["creditAuthorization"], "Please authorize the review of your credit report to continue.");
         const names: [keyof AppValues, string][] = [["exScore", "Experian"], ["tuScore", "TransUnion"], ["eqScore", "Equifax"]];
         for (const [k, name] of names) {
           const val = x[k];
@@ -94,7 +95,7 @@ export function stepSchema(step: StepId, v: AppValues): z.ZodType<unknown> {
         r("entityType", "Entity type"); r("industry", "Industry");
         if (x.industry === "Other") r("industryOther", "Industry description");
         if (!/^\d{4}-\d{2}$/.test(x.bizStart)) add(ctx, ["bizStart"], "Choose the month and year your business started.");
-        else if (x.bizStart > new Date().toISOString().slice(0, 7)) add(ctx, ["bizStart"], "The start date cannot be in the future.");
+        else if (x.bizStart > currentYm()) add(ctx, ["bizStart"], "The start date cannot be in the future.");
         if (!(typeof x.ownership === "number" && x.ownership >= 1 && x.ownership <= 100)) add(ctx, ["ownership"], "Enter a percentage from 1 to 100.");
         if (typeof x.monthlyRevenue !== "number") add(ctx, ["monthlyRevenue"], "Enter your gross monthly business revenue.");
         if (typeof x.annualRevenue !== "number") add(ctx, ["annualRevenue"], "Enter your annual gross business revenue.");
@@ -111,9 +112,8 @@ export function stepSchema(step: StepId, v: AppValues): z.ZodType<unknown> {
           r("bankName", "Bank or credit union name");
           if (!x.bankType) add(ctx, ["bankType"], "Please choose a bank type.");
           needFile(x, ctx, "bizBankStatements", "Please upload your business bank statements.");
-          const n = monthsCovered(x.stmtFirst, x.stmtLast);
-          if (n === null) add(ctx, ["stmtLast"], "Choose the first and last month your statements cover.");
-          else if (n < 4 || n > 12) add(ctx, ["stmtLast"], `Your statements cover ${n} month${n === 1 ? "" : "s"}. Please provide 4 to 12 consecutive months.`);
+          const rangeErr = statementRangeError(x.stmtFirst, x.stmtLast);
+          if (rangeErr) add(ctx, ["stmtLast"], rangeErr);
         }
       });
     case "debt":

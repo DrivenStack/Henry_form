@@ -28,7 +28,7 @@ Henry Review, Submitted to Funding Partner, Funded, Closed Not Funded.
 
 ## 5. Custom Values (rule settings, all optional; defaults apply when missing)
 YFF Personal Min FICO (680), YFF CDFI Below FICO (680), YFF Alt Min FICO (500), YFF MCA Min Revenue (8000), YFF Alt Min Revenue (8000),
-YFF Alt Min Months (4), YFF Review Under Months (12), YFF Banks Major / Regional / Credit Union / Fintech (comma separated, lowercase),
+YFF Alt Min Months (4), YFF Review Under Months (12), YFF Banks Major / Regional / Credit Union / Community / Fintech (comma separated, lowercase; Community defaults to empty),
 YFF Alt Accepted Types ("major, regional, credit union"), YFF Alt Extra Accepted Banks, YFF Alt Blocked Banks (`none` = empty).
 
 ## 6. Workflows

@@ -5,7 +5,7 @@
 export interface ScreeningSettings {
   personalMinFico: number; cdfiBelowFico: number; altMinFico: number; mcaMinRevenue: number; altMinRevenue: number;
   altMinMonths: number; reviewUnderMonths: number;
-  banksMajor: string; banksRegional: string; banksCreditUnion: string; banksFintech: string;
+  banksMajor: string; banksRegional: string; banksCreditUnion: string; banksCommunity: string; banksFintech: string;
   altAcceptedTypes: string; altExtraAcceptedBanks: string; altBlockedBanks: string;
 }
 export const DEFAULT_SETTINGS: ScreeningSettings = {
@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: ScreeningSettings = {
   banksMajor: "bank of america, bofa, chase, jpmorgan chase, wells fargo, citi, citibank, us bank, capital one, usaa",
   banksRegional: "regions, regions bank, fifth third, 5/3, keybank, key bank, huntington, m&t, m&t bank, first horizon, southstate, seacoast",
   banksCreditUnion: "navy federal, nfcu, penfed, pentagon federal, dcu, digital federal, alliant, becu, boeing employees, suncoast, vystar, space coast",
+  banksCommunity: "none",
   banksFintech: "bluevine, chime, current, mercury, ally",
   altAcceptedTypes: "major, regional, credit union", altExtraAcceptedBanks: "none", altBlockedBanks: "none",
 };
@@ -56,8 +57,8 @@ const show = (v: unknown) => (isEmpty(v) ? "not given" : txt(v));
 
 export function screen(d: ScreeningInput, s: ScreeningSettings = DEFAULT_SETTINGS): ScreeningResult {
   const bankLists: Record<string, string[]> = {
-    "Major or national bank": list(s.banksMajor), "Regional bank": list(s.banksRegional),
-    "Credit union": list(s.banksCreditUnion), "Online or fintech provider": list(s.banksFintech),
+    "Major Bank": list(s.banksMajor), "Regional Bank": list(s.banksRegional),
+    "Credit Union": list(s.banksCreditUnion), "Community Bank": list(s.banksCommunity), "Fintech Bank": list(s.banksFintech),
   };
   const altAccepted = list(s.altAcceptedTypes), altExtra = list(s.altExtraAcceptedBanks), altBlocked = list(s.altBlockedBanks);
   const flags: string[] = [], followUps: string[] = [];
@@ -134,7 +135,7 @@ export function screen(d: ScreeningInput, s: ScreeningSettings = DEFAULT_SETTING
       else if (best) { bankType = best; bankKnown = true; }
       else { bankType = txt(d.bizBankType); flags.push('Business bank "' + bankName + '" is not on the lookup list. Confirm its type.'); }
     }
-    const shortType = (t: string) => { const x = clean(t); if (x.startsWith("major")) return "major"; if (x.startsWith("regional")) return "regional"; if (x.startsWith("credit")) return "credit union"; if (x.startsWith("online") || x.includes("fintech")) return "fintech"; return ""; };
+    const shortType = (t: string) => { const x = clean(t); if (x.startsWith("major")) return "major"; if (x.startsWith("regional")) return "regional"; if (x.startsWith("credit")) return "credit union"; if (x.startsWith("community")) return "community"; if (x.startsWith("online") || x.includes("fintech")) return "fintech"; return ""; };
 
     const miss: string[] = [], hold: string[] = [];
     if (!allThree) hold.push("not all three scores available");
@@ -203,7 +204,7 @@ export function settingsFromCustomValues(vals: { name: string; value: string }[]
     altMinRevenue: n("YFF Alt Min Revenue", D.altMinRevenue), altMinMonths: n("YFF Alt Min Months", D.altMinMonths),
     reviewUnderMonths: n("YFF Review Under Months", D.reviewUnderMonths),
     banksMajor: t("YFF Banks Major", D.banksMajor), banksRegional: t("YFF Banks Regional", D.banksRegional),
-    banksCreditUnion: t("YFF Banks Credit Union", D.banksCreditUnion), banksFintech: t("YFF Banks Fintech", D.banksFintech),
+    banksCreditUnion: t("YFF Banks Credit Union", D.banksCreditUnion), banksCommunity: t("YFF Banks Community", D.banksCommunity), banksFintech: t("YFF Banks Fintech", D.banksFintech),
     altAcceptedTypes: t("YFF Alt Accepted Types", D.altAcceptedTypes), altExtraAcceptedBanks: t("YFF Alt Extra Accepted Banks", D.altExtraAcceptedBanks),
     altBlockedBanks: t("YFF Alt Blocked Banks", D.altBlockedBanks),
   };

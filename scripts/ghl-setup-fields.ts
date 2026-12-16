@@ -15,6 +15,13 @@ import { FIELDS, keyOf } from "../lib/ghl/fields";
     const c = await ghl.createCustomField(d);
     rows.push({ name: d.name, key: c.fieldKey ?? keyOf(d.name), id: c.id, status: process.env.GHL_MODE === "dry-run" ? "would create" : "created" });
   }
+  // Fields whose option lists changed after they were first created: bring GHL in line with the app.
+  const SYNC = ["YFF Business Bank Type", "YFF Bank Corrected Type"];
+  for (const name of SYNC) {
+    const row = rows.find((r) => r.name === name);
+    const def = FIELDS.find((d) => d.name === name);
+    if (row && def && row.status === "existing") { await ghl.updateFieldOptions(row.id, def); row.status = "existing (options synced)"; }
+  }
   console.table(rows);
   console.log(`${rows.filter((r) => r.status === "existing").length} existing, ${rows.length - rows.filter((r) => r.status === "existing").length} to create/created.`);
 })().catch((e) => { console.error(String(e.message ?? e)); process.exit(1); });

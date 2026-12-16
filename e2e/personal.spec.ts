@@ -30,7 +30,9 @@ test("personal pathway end to end, no internal brand text, idempotent data", asy
   await assertNoBrand(page);
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(page.getByText("Please upload your MyScoreIQ credit report")).toBeVisible();
+  await expect(page.getByText("Please authorize the review of your credit report")).toBeVisible();
   await upload(page, "Upload MyScoreIQ Credit Report", pdf("report.pdf"));
+  await page.getByLabel(/I authorize My Credit Results LLC/).check();
   await page.getByLabel("Experian FICO Score").fill("700");
   await page.getByLabel("TransUnion FICO Score").fill("710");
   await page.getByLabel("Equifax FICO Score").fill("720");

@@ -12,6 +12,8 @@ export const LEGAL = {
     "I agree to receive emails from My Credit Results LLC (YourFinancialFunding.com) regarding my funding application.",
   combinedConsent:
     "I agree to receive SMS text messages and emails from My Credit Results LLC (YourFinancialFunding.com) regarding my credit repair and/or funding application.",
+  creditAuthorization:
+    "I authorize My Credit Results LLC (YourFinancialFunding.com) to review my credit report for the purpose of evaluating my credit profile and funding eligibility.",
   smsDisclosure:
     "Message frequency varies. Message and data rates may apply. Reply STOP to opt out, HELP for help.",
   authorization:

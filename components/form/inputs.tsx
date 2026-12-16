@@ -209,21 +209,26 @@ export function MultiSelect({ name, label, options, required, help }: { name: st
 }
 
 /** Month and year picker storing "YYYY-MM". */
-export function MonthField({ name, label, required, help, yearsBack = 60, forwardYears = 0 }: { name: string; label: string; required?: boolean; help?: string; yearsBack?: number; forwardYears?: number }) {
+export function MonthField({ name, label, required, help, yearsBack = 60 }: { name: string; label: string; required?: boolean; help?: string; yearsBack?: number }) {
   const { control } = useFormContext<FieldValues>();
   const { field } = useController({ control, name });
   const err = useErr(name); const id = idOf(name);
   const [y, m] = String(field.value ?? "").split("-");
-  const thisYear = new Date().getFullYear();
-  const years = Array.from({ length: yearsBack + forwardYears + 1 }, (_, i) => thisYear + forwardYears - i);
+  // Everything below is computed from today's date, so the lists roll over by themselves each month and year.
+  const now = new Date();
+  const thisYear = now.getFullYear(), thisMonth = now.getMonth() + 1;
+  const years = Array.from({ length: yearsBack + 1 }, (_, i) => thisYear - i);
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const set = (ny: string, nm: string) => field.onChange(ny && nm ? `${ny}-${nm}` : ny || nm ? `${ny || ""}-${nm || ""}` : "");
+  const set = (ny: string, nm: string) => {
+    if (ny && nm && Number(ny) === thisYear && Number(nm) > thisMonth) nm = String(thisMonth).padStart(2, "0"); // never a future month
+    field.onChange(ny && nm ? `${ny}-${nm}` : ny || nm ? `${ny || ""}-${nm || ""}` : "");
+  };
   return (
     <Shell id={id} label={label} required={required} help={help} error={err}>
       <div className="grid grid-cols-2 gap-3">
         <select id={id} className="input" aria-label={`${label} month`} aria-invalid={!!err} value={m ?? ""} onChange={(e) => set(y ?? "", e.target.value)} onBlur={field.onBlur}>
           <option value="">Month</option>
-          {months.map((n, i) => <option key={n} value={String(i + 1).padStart(2, "0")}>{n}</option>)}
+          {months.map((n, i) => <option key={n} value={String(i + 1).padStart(2, "0")} disabled={Number(y) === thisYear && i + 1 > thisMonth}>{n}</option>)}
         </select>
         <select className="input" aria-label={`${label} year`} aria-invalid={!!err} value={y ?? ""} onChange={(e) => set(e.target.value, m ?? "")} onBlur={field.onBlur}>
           <option value="">Year</option>

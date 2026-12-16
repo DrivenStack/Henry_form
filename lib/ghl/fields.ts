@@ -38,6 +38,7 @@ export const FIELDS: FieldDef[] = [
   // credit
   f("YFF MyScoreIQ Report", "FILE_UPLOAD", { acceptedFormats: ".pdf", maxFileLimit: 1 }),
   f("YFF Experian FICO", "NUMERICAL"), f("YFF Equifax FICO", "NUMERICAL"), f("YFF TransUnion FICO", "NUMERICAL"),
+  f("YFF Credit Review Authorization", "CHECKBOX", { options: ["I authorize"] }),
   f("YFF Manual Credit Review", "RADIO", { options: YN }), f("YFF Manual Credit Review Reason", "LARGE_TEXT"),
   // identity
   f("YFF Photo ID", "FILE_UPLOAD", { acceptedFormats: IMG, maxFileLimit: 1 }),

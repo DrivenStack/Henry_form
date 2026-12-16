@@ -24,7 +24,7 @@ describe("step schemas", () => {
     expect(ok("funding", v({ fundingType: "Personal Funding", personalAmount: 5000, personalPurposes: ["Other"], personalTimeline: "As soon as possible" }))).toBe(false);
   });
   it("credit incl. manual review exception", () => {
-    const base = v({ files: { report: file() }, exScore: 700, tuScore: 710, eqScore: 720 });
+    const base = v({ creditAuthorization: true, files: { report: file() }, exScore: 700, tuScore: 710, eqScore: 720 });
     expect(ok("credit", base)).toBe(true);
     expect(ok("credit", { ...base, eqScore: undefined })).toBe(false);
     expect(ok("credit", { ...base, eqScore: 900 })).toBe(false);
@@ -45,7 +45,7 @@ describe("step schemas", () => {
   const biz = (o: Partial<AppValues> = {}) => v({
     bizName: "Acme", bizAddress1: "1 Main", bizCity: "X", bizState: "FL", bizZip: "33101", entityType: "LLC", industry: "Retail",
     bizStart: "2022-01", ownership: 100, monthlyRevenue: 10000, annualRevenue: 120000, bizProof: ["Bank statements"],
-    bankName: "Chase", bankType: "Major or national bank", stmtFirst: "2026-01", stmtLast: "2026-06", files: { bizBankStatements: file() }, ...o,
+    bankName: "Chase", bankType: "Major Bank", stmtFirst: "2026-01", stmtLast: "2026-06", files: { bizBankStatements: file() }, ...o,
   });
   it("business: statements months, future date, startup exception", () => {
     expect(ok("business", biz())).toBe(true);
@@ -107,5 +107,27 @@ describe("format helpers", () => {
     expect(debtSummary([{ balance: 1000, payment: 10, freq: "Daily" }, { balance: 500, payment: 100, freq: "Monthly" }])).toEqual({ balance: 1500, monthly: 317 });
     expect(debtDiscrepancy(1000, [{ balance: 900 }])).toBe(true);
     expect(debtDiscrepancy(1000, [{ balance: 980 }])).toBe(false);
+  });
+});
+
+import { statementRangeError, currentYm } from "../lib/app/format";
+describe("statement calendar", () => {
+  const at = (iso: string) => new Date(iso + "T12:00:00Z");
+  it("allows a range spanning two years and the current month", () => {
+    expect(statementRangeError("2026-12", "2027-03", at("2027-03-15"))).toBeNull(); // Dec 2026 through Mar 2027
+    expect(statementRangeError("2026-01", "2026-12", at("2026-12-16"))).toBeNull(); // December of the current year
+  });
+  it("rolls over to future years without code changes", () => {
+    for (const y of [2027, 2028, 2029, 2030, 2041]) {
+      expect(currentYm(at(`${y}-06-10`))).toBe(`${y}-06`);
+      expect(statementRangeError(`${y}-03`, `${y}-06`, at(`${y}-06-10`))).toBeNull();
+    }
+  });
+  it("blocks future months and bad ranges with clear messages", () => {
+    expect(statementRangeError("2026-09", "2027-01", at("2026-12-16"))).toMatch(/hasn't happened yet/);
+    expect(statementRangeError("2026-10", "2026-12", at("2026-12-16"))).toMatch(/at least 4/);
+    expect(statementRangeError("2025-11", "2026-12", at("2026-12-16"))).toMatch(/no more than 12/);
+    expect(statementRangeError("2026-06", "2026-03", at("2026-12-16"))).toMatch(/same as or after/);
+    expect(statementRangeError("", "", at("2026-12-16"))).toMatch(/Choose the first and last/);
   });
 });

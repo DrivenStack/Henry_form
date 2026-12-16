@@ -32,7 +32,7 @@ export function summaryGroups(v: AppValues): SummaryGroup[] {
     fr.push(["Business timeline", v.businessTimeline]);
   }
   g.push({ step: "funding", title: "Funding Request", rows: fr });
-  const cr: [string, string][] = [["Credit report", names(v.files.report)], ["Experian FICO", String(v.exScore ?? "Not provided")], ["TransUnion FICO", String(v.tuScore ?? "Not provided")], ["Equifax FICO", String(v.eqScore ?? "Not provided")]];
+  const cr: [string, string][] = [["Credit report", names(v.files.report)], ["Authorized credit report review", yes(v.creditAuthorization)], ["Experian FICO", String(v.exScore ?? "Not provided")], ["TransUnion FICO", String(v.tuScore ?? "Not provided")], ["Equifax FICO", String(v.eqScore ?? "Not provided")]];
   if (v.manualCreditReview) cr.push(["Manual credit review requested", v.manualCreditReason]);
   g.push({ step: "credit", title: "Credit Report", rows: cr });
   g.push({ step: "identity", title: "Identity Documents", rows: [["Photo ID", names(v.files.photoId)], ["Social Security card copy", names(v.files.ssn)], ["Proof of address", names(v.files.proofAddress)]] });

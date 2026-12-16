@@ -11,3 +11,7 @@
 - `docs/reference/screening.js` is a pointer, not the full original reference script; the full rules are ported and tested in `lib/screening/engine.ts`.
 - On Windows, vitest must be launched from the canonical drive-letter case; `npm test` handles this via `scripts/run-vitest.mjs`.
 - Playwright uses the installed Google Chrome (`channel: chrome`); set `PW_CHANNEL=msedge` to use Edge. The bundled Chromium headless shell failed to launch on the development machine.
+
+- **Device download instructions** in content/creditGuide.ts are generic "save the page as PDF" steps written as a starting point. Replace them with Henry's own text. The "Open MyScoreIQ" button points at https://member.myscoreiq.com/ (change MYSCOREIQ_LOGIN_URL if there is a direct login URL).
+- **Future MyScoreIQ API:** the credit step is isolated in components/wizard/CreditGuide.tsx plus the upload field, so an API pull can replace them without touching other steps. The report, scores and authorization fields already map to GHL fields.
+- **Community Bank** has no default bank-name list and is not in the default "Alt Accepted Types" (major, regional, credit union), so a Community Bank currently screens as Not a match for Alternative Lending. Add "community" to the YFF Alt Accepted Types custom value if the partner accepts them.
