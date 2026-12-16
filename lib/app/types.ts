@@ -16,7 +16,7 @@ export interface AppValues {
   fundingType: "" | FundingType;
   personalAmount?: number; personalPurposes: string[]; personalPurposeOther: string; personalTimeline: string;
   businessAmount?: number; businessPurposes: string[]; businessPurposeOther: string; businessTimeline: string;
-  exScore?: number; tuScore?: number; eqScore?: number; manualCreditReview: boolean; manualCreditReason: string; creditAuthorization: boolean;
+  exScore?: number; tuScore?: number; eqScore?: number; manualCreditReview: boolean; manualCreditReason: string; creditAuthorization: boolean; creditAuthorizedAt?: string;
   files: Partial<Record<FileCat, UploadedFile[]>>;
   grossMonthlyIncome?: number; incomeSource: string; personalProof: string[]; personalOtherDesc: string;
   bizName: string; bizAddress1: string; bizCity: string; bizState: string; bizZip: string; entityType: string;

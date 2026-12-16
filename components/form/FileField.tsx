@@ -7,8 +7,8 @@ import type { AppValues, FileCat, UploadedFile } from "@/lib/app/types";
 const MAX = 50 * 1024 * 1024;
 interface Pending { key: string; name: string; progress: number; error?: string }
 
-export function FileField({ category, label, required, multiple, pdfOnly, help, dropzone }: {
-  category: FileCat; label: string; required?: boolean; multiple?: boolean; pdfOnly?: boolean; help?: string; dropzone?: ReactNode;
+export function FileField({ category, label, required, multiple, pdfOnly, help, dropzone, photoLibrary }: {
+  category: FileCat; label: string; required?: boolean; multiple?: boolean; pdfOnly?: boolean; help?: string; dropzone?: ReactNode; photoLibrary?: boolean;
 }) {
   const { setValue, getValues, formState, control } = useFormContext<AppValues>();
   const { session } = useWizard();
@@ -19,6 +19,8 @@ export function FileField({ category, label, required, multiple, pdfOnly, help, 
   const err = (formState.errors.files as Record<string, { message?: string }> | undefined)?.[category]?.message;
   const [replaceId, setReplaceId] = useState<string | null>(null);
   const [over, setOver] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
 
   const setFiles = (next: UploadedFile[]) => setValue(`files.${category}` as const, next, { shouldDirty: true, shouldValidate: !!err });
 
@@ -27,8 +29,8 @@ export function FileField({ category, label, required, multiple, pdfOnly, help, 
     const fail = (m: string) => setPending((p) => p.map((x) => (x.key === key ? { ...x, error: m } : x)));
     setPending((p) => [...p, { key, name: file.name, progress: 0 }]);
     const ext = file.name.toLowerCase();
-    const okType = pdfOnly ? /\.pdf$/.test(ext) : /\.(pdf|jpe?g|png)$/.test(ext);
-    if (!okType) return fail(pdfOnly ? "This document must be a PDF." : "Only PDF, JPG or PNG files are accepted.");
+    const okType = pdfOnly ? /\.pdf$/.test(ext) : /\.(pdf|jpe?g|png|heic|heif)$/.test(ext);
+    if (!okType) return fail(pdfOnly ? "This document must be a PDF." : "Only PDF, JPG, PNG or HEIC files are accepted.");
     if (file.size > MAX) return fail("That file is larger than 50 MB.");
     if (!session) return fail("Please complete your information first.");
     const fd = new FormData();
@@ -42,6 +44,7 @@ export function FileField({ category, label, required, multiple, pdfOnly, help, 
       try { body = JSON.parse(xhr.responseText); } catch { /* ignore */ }
       if (xhr.status >= 200 && xhr.status < 300 && body.file) {
         setPending((p) => p.filter((x) => x.key !== key));
+        if (/^image\/(jpeg|png)$/.test(file.type)) { const u = URL.createObjectURL(file); const fid = body.file.id; setPreviews((p) => ({ ...p, [fid]: u })); }
         const cur = (getValues(`files.${category}` as const) as UploadedFile[] | undefined) ?? [];
         setFiles(multiple && !replacing ? [...cur, body.file] : replacing ? cur.map((f) => (f.id === replacing ? body.file! : f)) : [body.file]);
       } else fail(body.error ?? "Upload failed. Please try again.");
@@ -64,7 +67,10 @@ export function FileField({ category, label, required, multiple, pdfOnly, help, 
       <ul className="space-y-2">
         {files.map((f) => (
           <li key={f.id} className="card flex flex-wrap items-center justify-between gap-2 py-2">
-            <span className="truncate text-navy"><span className="text-green-700 font-bold" aria-label="Uploaded">✓</span> {f.fileName}</span>
+            <span className="flex min-w-0 items-center gap-2 text-navy">
+              {previews[f.id] ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={previews[f.id]} alt="" className="h-10 w-10 rounded border object-cover" /> : <span aria-hidden="true" className="text-2xl">{/\.pdf$/i.test(f.fileName) ? "📄" : "🖼️"}</span>}
+              <span className="truncate"><span className="text-green-700 font-bold" aria-label="Uploaded">✓</span> {f.fileName}</span>
+            </span>
             <span className="flex gap-2">
               <button type="button" className="text-blue-700 underline" onClick={() => { setReplaceId(f.id); input.current?.click(); }}>Replace</button>
               <button type="button" className="text-red-700 underline" onClick={() => setFiles(files.filter((x) => x.id !== f.id))}>Remove</button>
@@ -86,12 +92,16 @@ export function FileField({ category, label, required, multiple, pdfOnly, help, 
           onDrop={dropzone ? (e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); } : undefined}
           className={dropzone ? `rounded-xl border-2 border-dashed p-6 text-center space-y-3 ${over ? "border-blue-700 bg-blue-50" : "border-gray-400"}` : ""}>
           {dropzone}
-          <input ref={input} id={id} type="file" className="sr-only" accept={pdfOnly ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png"} multiple={multiple} onChange={(e) => pick(e.target.files)} aria-describedby={`${id}-err`} />
-          <button type="button" className="btn btn-blue" onClick={() => { setReplaceId(null); input.current?.click(); }}>{multiple && files.length ? "Add More Files" : "Choose File"}</button>
+          <input ref={input} id={id} type="file" className="sr-only" accept={pdfOnly ? ".pdf,application/pdf" : ".pdf,.jpg,.jpeg,.png,.heic,.heif"} multiple={multiple} onChange={(e) => pick(e.target.files)} aria-describedby={`${id}-err`} />
+          <button type="button" className="btn btn-blue" onClick={() => { setReplaceId(null); input.current?.click(); }}>{multiple ? (files.length ? "Add More Files" : "Choose Files") : "Choose File"}</button>
+          {photoLibrary && <>
+            <input ref={photoInput} type="file" className="sr-only" tabIndex={-1} accept="image/*,.heic,.heif" multiple onChange={(e) => pick(e.target.files)} aria-label="Select from photo library" />
+            <button type="button" className="btn btn-blue ml-0 sm:ml-3" onClick={() => { setReplaceId(null); photoInput.current?.click(); }}>Select From Photo Library</button>
+          </>}
         </div>
       )}
-      {!multiple && files.length > 0 && <input ref={input} type="file" className="sr-only" tabIndex={-1} accept={pdfOnly ? ".pdf" : ".pdf,.jpg,.jpeg,.png"} onChange={(e) => pick(e.target.files)} aria-hidden="true" />}
-      <p className="text-xs text-gray-600">{pdfOnly ? "PDF only, up to 50 MB." : "PDF, JPG or PNG, up to 50 MB."}</p>
+      {!multiple && files.length > 0 && <input ref={input} type="file" className="sr-only" tabIndex={-1} accept={pdfOnly ? ".pdf" : ".pdf,.jpg,.jpeg,.png,.heic,.heif"} onChange={(e) => pick(e.target.files)} aria-hidden="true" />}
+      <p className="text-xs text-gray-600">{pdfOnly ? "PDF only, up to 50 MB." : "PDF, JPG, JPEG, PNG or HEIC, up to 50 MB each."}</p>
       <p id={`${id}-err`} role="alert" aria-live="polite" className="text-sm text-red-700">{err}</p>
     </div>
   );

@@ -66,6 +66,11 @@ test("uploads: rejects wrong type by content", async ({ request }) => {
   expect(bad.status()).toBe(422);
   const noSession = await request.post("/api/application/upload", { multipart: { session: "nope", category: "report", file: { name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") } } });
   expect(noSession.status()).toBe(401);
+  const heicBytes = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypheic"), Buffer.alloc(16)]);
+  const heic = await request.post("/api/application/upload", { multipart: { session: start.session, category: "report", file: { name: "shot.heic", mimeType: "image/heic", buffer: heicBytes } } });
+  expect(heic.status()).toBe(200);
+  const heicStatement = await request.post("/api/application/upload", { multipart: { session: start.session, category: "bizBankStatements", file: { name: "s.heic", mimeType: "image/heic", buffer: heicBytes } } });
+  expect(heicStatement.status()).toBe(422);
 });
 
 test("leave mid step and resume on same device; resume link on a fresh browser", async ({ page, browser, request }) => {

@@ -39,6 +39,7 @@ export function answerFields(v: AppValues): Record<string, unknown> {
     "YFF Funding Type": v.fundingType,
     "YFF Experian FICO": v.exScore, "YFF Equifax FICO": v.eqScore, "YFF TransUnion FICO": v.tuScore,
     "YFF Credit Review Authorization": v.creditAuthorization ? ["I authorize"] : [],
+    "YFF Credit Authorized At": v.creditAuthorization ? v.creditAuthorizedAt || undefined : undefined,
     "YFF Manual Credit Review": v.manualCreditReview ? "Yes" : "No",
     "YFF Manual Credit Review Reason": v.manualCreditReason,
   };

@@ -84,6 +84,8 @@ export async function saveDraft(ctx: { contactId: string; applicationId: string 
     if (cur && cur.applicationId !== ctx.applicationId) throw new AppError(409, "This application was replaced by a newer one.", { superseded: true });
     if (cur && baseRevision < cur.revision && !(clientId && cur.clientId === clientId)) throw new AppError(409, "This application was updated in another window.", { conflict: true, draft: cur });
     const revision = (cur?.revision ?? 0) + 1;
+    // The authorization time is recorded by the server the first time the box is seen checked, never trusted from the browser.
+    values = { ...values, creditAuthorizedAt: values.creditAuthorization ? cur?.values.creditAuthorizedAt || new Date().toISOString() : "" };
     const draft: Draft = { applicationId: ctx.applicationId, revision, lastStep, values, status: "Started", clientId };
     const prevType = cur?.values.fundingType ?? "";
     await setFields(ctx.contactId, {
@@ -109,7 +111,7 @@ export async function submitApplication(ctx: { contactId: string; applicationId:
     if (st.fields["YFF Application ID"] && st.fields["YFF Application ID"] !== ctx.applicationId) throw new AppError(409, "This application was replaced by a newer one.");
     if (st.submitted) return { alreadySubmitted: true as const };
 
-    const v = pruneValues({ ...emptyValues(), ...input, files: input.files ?? {} });
+    const v = pruneValues({ ...emptyValues(), ...input, files: input.files ?? {}, creditAuthorizedAt: st.draft?.values.creditAuthorizedAt || new Date().toISOString() });
     const check = validateAll(v);
     if (!check.ok) throw new AppError(422, "Please complete the highlighted fields.", { errors: check.errors satisfies StepError[], step: check.errors[0].step });
 

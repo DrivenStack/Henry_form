@@ -53,7 +53,7 @@ export function stepSchema(step: StepId, v: AppValues): z.ZodType<unknown> {
     case "credit":
       return base.superRefine((raw, ctx) => {
         const x = raw as unknown as AppValues;
-        needFile(x, ctx, "report", "Please upload your MyScoreIQ credit report (PDF).");
+        needFile(x, ctx, "report", "Please upload your MyScoreIQ credit report (a PDF or screenshots).");
         if (!x.creditAuthorization) add(ctx, ["creditAuthorization"], "Please authorize the review of your credit report to continue.");
         const names: [keyof AppValues, string][] = [["exScore", "Experian"], ["tuScore", "TransUnion"], ["eqScore", "Equifax"]];
         for (const [k, name] of names) {

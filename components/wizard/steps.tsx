@@ -6,7 +6,8 @@ import * as O from "@/content/options";
 import { CheckboxField, CheckGroup, MonthField, MultiSelect, NumberField, PhoneField, RadioCards, SelectField, Shell, TextArea, TextField } from "../form/inputs";
 import { FileField } from "../form/FileField";
 import { Dialog } from "../form/Dialog";
-import { CreditGuide } from "./CreditGuide";
+import { CreditAssistance, CreditGuide } from "./CreditGuide";
+import { UPLOAD_BOX } from "@/content/creditGuide";
 import { debtDiscrepancy, debtSummary, money, monthsCovered } from "@/lib/app/format";
 import { stepSchema } from "@/lib/app/schema";
 import { summaryGroups } from "@/lib/app/summary";
@@ -101,15 +102,18 @@ export function CreditStep() {
   return (
     <Section>
       <CreditGuide />
-      <FileField category="report" label="Upload MyScoreIQ Credit Report" required pdfOnly dropzone={
+      <div className="space-y-1"><h3 className="text-xl font-bold text-navy">{UPLOAD_BOX.title}</h3><p className="text-sm">{UPLOAD_BOX.text}</p></div>
+      <FileField category="report" label="Upload Your MyScoreIQ Credit Report" required multiple photoLibrary dropzone={
         <>
           <p className="text-3xl" aria-hidden="true">☁️</p>
-          <p className="font-semibold text-navy">Drag and drop your credit report here</p>
+          <p className="font-semibold text-navy">{UPLOAD_BOX.drag}</p>
           <p className="text-sm text-gray-600">or</p>
         </>
       } />
-      <p className="text-sm text-gray-700"><span aria-hidden="true">🔒 </span>Secure &amp; Encrypted Upload</p>
+      <p className="text-sm text-gray-600">{UPLOAD_BOX.formats}</p>
+      <p className="text-sm text-gray-700"><span aria-hidden="true">🔒 </span>{UPLOAD_BOX.secure}</p>
       <CheckboxField name="creditAuthorization" required>{LEGAL.creditAuthorization}</CheckboxField>
+      <CreditAssistance />
       <div className="grid gap-5 sm:grid-cols-3">
         <NumberField name="exScore" label="Experian FICO Score" required={!manual} optionalTag={manual} placeholder="300 to 850" />
         <NumberField name="tuScore" label="TransUnion FICO Score" required={!manual} optionalTag={manual} placeholder="300 to 850" />

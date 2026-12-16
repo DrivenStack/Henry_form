@@ -31,7 +31,7 @@ export async function upload(page: Page, label: string | RegExp, file: ReturnTyp
   await expect(field.getByText(file.name)).toBeVisible();
 }
 
-export const cont = (page: Page) => page.getByRole("button", { name: "Continue", exact: true });
+export const cont = (page: Page) => page.getByRole("button", { name: /^(Save & )?Continue$/ });
 
 export async function pickPurpose(page: Page, nameRe: RegExp, search: string, option: string) {
   await page.getByRole("combobox", { name: nameRe }).fill(search);
@@ -39,8 +39,8 @@ export async function pickPurpose(page: Page, nameRe: RegExp, search: string, op
 }
 
 export async function creditAndIdentity(page: Page) {
-  await expect(page.getByRole("heading", { name: "Credit Report" })).toBeVisible();
-  await upload(page, "Upload MyScoreIQ Credit Report", pdf("report.pdf"));
+  await expect(page.getByRole("heading", { name: "Credit Report", exact: true })).toBeVisible();
+  await upload(page, "Upload Your MyScoreIQ Credit Report", pdf("report.pdf"));
   await page.getByLabel(/I authorize My Credit Results LLC/).check();
   await page.getByLabel("Experian FICO Score").fill("675");
   await page.getByLabel("TransUnion FICO Score").fill("690");

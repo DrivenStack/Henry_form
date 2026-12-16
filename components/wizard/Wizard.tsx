@@ -206,7 +206,7 @@ export default function Wizard() {
               ) : (
                 <button type="button" className="btn btn-blue" disabled={busy || !canContinue} onClick={next}>
                   {busy && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" />}
-                  {step === "contact" ? "Continue to My Application" : returnToReview ? "Save and Return to Review" : "Continue"}
+                  {step === "contact" ? "Continue to My Application" : returnToReview ? "Save and Return to Review" : step === "credit" ? "Save & Continue" : "Continue"}
                 </button>
               )}
             </div>

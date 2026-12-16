@@ -23,20 +23,20 @@ test("personal pathway end to end, no internal brand text, idempotent data", asy
   await page.getByRole("combobox", { name: /intended use of the personal capital/ }).fill("Edu");
   await page.getByRole("option", { name: "Education" }).click();
   await page.getByLabel("How soon do you need access to capital?").selectOption("Within 30 days");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
 
   // credit
-  await expect(page.getByRole("heading", { name: "Credit Report" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Credit Report", exact: true })).toBeVisible();
   await assertNoBrand(page);
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
   await expect(page.getByText("Please upload your MyScoreIQ credit report")).toBeVisible();
   await expect(page.getByText("Please authorize the review of your credit report")).toBeVisible();
-  await upload(page, "Upload MyScoreIQ Credit Report", pdf("report.pdf"));
+  await upload(page, "Upload Your MyScoreIQ Credit Report", pdf("report.pdf"));
   await page.getByLabel(/I authorize My Credit Results LLC/).check();
   await page.getByLabel("Experian FICO Score").fill("700");
   await page.getByLabel("TransUnion FICO Score").fill("710");
   await page.getByLabel("Equifax FICO Score").fill("720");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
 
   // identity (replace + remove)
   await expect(page.getByRole("heading", { name: "Identity Documents" })).toBeVisible();
@@ -46,7 +46,7 @@ test("personal pathway end to end, no internal brand text, idempotent data", asy
   await upload(page, "Photo ID or Driver", png("id2.png"));
   await upload(page, "Copy of Social Security Card", png("ssn.png"));
   await upload(page, "Proof of Address", pdf("bill.pdf"));
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
 
   // income
   await expect(page.getByRole("heading", { name: "Personal Income" })).toBeVisible();
@@ -54,7 +54,7 @@ test("personal pathway end to end, no internal brand text, idempotent data", asy
   await page.getByLabel("Source of Personal Income").selectOption("Employment");
   await page.getByLabel("Pay stubs").check();
   await upload(page, "Upload Pay Stubs", pdf("stub.pdf"));
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
 
   // review + sign
   await expect(page.getByRole("heading", { name: "Review and Sign" })).toBeVisible();
@@ -90,8 +90,8 @@ test("credit step offers MyScoreIQ enrollment in a new tab", async ({ page }) =>
   await page.getByRole("combobox", { name: /intended use of the personal capital/ }).fill("Edu");
   await page.getByRole("option", { name: "Education" }).click();
   await page.getByLabel("How soon do you need access to capital?").selectOption("Within 30 days");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Credit Report" })).toBeVisible();
+  await page.getByRole("button", { name: /^(Save & )?Continue$/ }).click();
+  await expect(page.getByRole("heading", { name: "Credit Report", exact: true })).toBeVisible();
   const link = page.getByRole("link", { name: "Enroll in MyScoreIQ" });
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("href", /offercode=432141Y9/);
